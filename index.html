@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Folio — Keep the lines worth returning to.</title>
+  <meta name="description" content="Folio is a private, local-first, bilingual (English & Arabic RTL) commonplace book and reading companion for physical books." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F8F7F4'/%3E%3Cg transform='translate(12,11) scale(0.76)' fill='none' stroke='%230A0A0A' stroke-width='4.2' stroke-linecap='butt' stroke-linejoin='miter'%3E%3Cpath d='M50,50 C42,42 30,38 18,37 L18,68 C30,69 42,73 50,81'/%3E%3Cpath d='M50,50 C58,42 70,38 82,37 L82,68 C70,69 58,73 50,81'/%3E%3Cpath d='M50,50 L50,82'/%3E%3Cpath d='M18,45 L9,45 L9,76 C26,77 40,82 50,89'/%3E%3Cpath d='M82,45 L91,45 L91,76 C74,77 60,82 50,89'/%3E%3Cpath d='M25,48.5 C32,49.5 39,52 43,55.5' stroke-width='3.6'/%3E%3Cpath d='M25,59 C32,60 39,62.5 43,66' stroke-width='3.6'/%3E%3Cpath d='M75,48.5 C68,49.5 61,52 57,55.5' stroke-width='3.6'/%3E%3Cpath d='M75,59 C68,60 61,62.5 57,66' stroke-width='3.6'/%3E%3Cpath d='M48.5,50 C48.5,40 52,33 56,26 L59.5,28 C55,34.5 52.5,41 52.5,50 Z' fill='%230A0A0A' stroke='none'/%3E%3Cpath d='M52,33 C51,20 59,13 72,13 C71,26 64,33 52,33 Z' fill='%230A0A0A' stroke='none'/%3E%3Cpath d='M46,39 C38,38 32,31 33,21 C41,23 47,30 46,39 Z' fill='%230A0A0A' stroke='none'/%3E%3C/g%3E%3C/svg%3E" />
+  <style>
+    /* ========================================================================
+       1. FOLIO WARM PAPER EDITORIAL DESIGN TOKENS
+       ======================================================================== */
+    :root {
+      --bg: #F8F7F4;
+      --bg-band: #EFECE6;
+      --surface: #EFEDE7;
+      --surface-hover: #E6E3DB;
+      --hairline: #E4E1D8;
+      --hairline-strong: #CBC7BD;
+      --ink: #0A0A0A;
+      --ink-muted: #66635B;
+      --ink-subtle: #918D84;
+      --highlight: #FFE8A0;
+      --danger: #C62828;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --max-w: 1120px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --phone-shadow: 0 32px 64px -20px rgba(10, 10, 10, 0.22), 0 12px 24px -10px rgba(10, 10, 10, 0.12);
+    }
+
+    html[lang="ar"] {
+      --font-sans: "Geeza Pro", "Segoe UI", "Tahoma", "Arial", sans-serif;
+      --font-serif: "Traditional Arabic", "Geeza Pro", "Tahoma", Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      transition: transform 0.14s var(--ease), background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    html[lang="ar"] .mono {
+      font-family: var(--font-sans);
+    }
+
+    .serif {
+      font-family: var(--font-serif);
+    }
+
+    .hl {
+      background-color: var(--highlight);
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 3px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .micro {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-subtle);
+      display: inline-block;
+    }
+    html[lang="ar"] .micro {
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 12.5px;
+    }
+
+    /* ========================================================================
+       2. BUTTONS & PILLS
+       ======================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.14s var(--ease), background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+
+    .btn-lg {
+      min-height: 52px;
+      padding: 0 28px;
+      font-size: 15.5px;
+    }
+
+    .btn-dark {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover { background-color: #242424; }
+
+    .btn-soft {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+    }
+    .btn-soft:hover { background-color: var(--surface-hover); }
+
+    .btn-outline {
+      background-color: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+    }
+    .btn-outline:hover { background-color: var(--surface); }
+
+    /* ========================================================================
+       3. STICKY MINIMAL HEADER
+       ======================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: rgba(248, 247, 244, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-svg {
+      display: block;
+      height: 30px;
+      width: auto;
+      color: var(--ink);
+    }
+
+    .brand-ar-word {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 0.16s ease;
+    }
+    .nav-link:hover { color: var(--ink); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-opt {
+      min-height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .lang-opt.active {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 780px) {
+      .header-nav { display: none; }
+      .header-inner { height: 64px; }
+      .btn-header-cta { padding: 0 14px; font-size: 12.5px; min-height: 36px; }
+    }
+
+    /* ========================================================================
+       4. HERO SECTION
+       ======================================================================== */
+    .hero {
+      padding: 64px 0 88px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(38px, 5.2vw, 60px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      color: var(--ink);
+      max-width: 560px;
+    }
+    html[lang="ar"] .hero-title {
+      letter-spacing: 0;
+      line-height: 1.24;
+      font-size: clamp(34px, 4.8vw, 52px);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 500px;
+    }
+    html[lang="ar"] .hero-sub {
+      font-size: 17.5px;
+      line-height: 1.75;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .hero-meta-note {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+    }
+
+    /* ========================================================================
+       5. ALTERNATING FEATURE ROWS (KEPTREADING-INSPIRED EDITORIAL RHYTHM)
+       ======================================================================== */
+    .feature-section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .feature-section.band-tinted {
+      background-color: var(--bg-band);
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .feature-row.media-first .feature-media {
+      order: 1;
+    }
+    .feature-row.media-first .feature-copy {
+      order: 2;
+    }
+
+    .feature-row.text-first .feature-copy {
+      order: 1;
+    }
+    .feature-row.text-first .feature-media {
+      order: 2;
+    }
+
+    .feature-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      max-width: 470px;
+    }
+
+    .feature-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    html[lang="ar"] .feature-num {
+      font-family: var(--font-sans);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .feature-title {
+      margin: 0;
+      font-size: clamp(28px, 3.4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
+      color: var(--ink);
+    }
+    html[lang="ar"] .feature-title {
+      letter-spacing: 0;
+      line-height: 1.3;
+    }
+
+    .feature-desc {
+      margin: 0;
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+    }
+    html[lang="ar"] .feature-desc {
+      line-height: 1.8;
+    }
+
+    .feature-points {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .feature-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .point-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--ink);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .feature-media {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .arabic-classics-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .classic-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .hero { padding: 44px 0 64px; }
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+      .hero-copy {
+        align-items: flex-start;
+      }
+      .feature-section { padding: 64px 0; }
+      .feature-row {
+        grid-template-columns: 1fr;
+        gap: 38px;
+      }
+      .feature-row.media-first .feature-copy,
+      .feature-row.text-first .feature-copy {
+        order: 1;
+        max-width: 100%;
+      }
+      .feature-row.media-first .feature-media,
+      .feature-row.text-first .feature-media {
+        order: 2;
+      }
+    }
+
+    /* ========================================================================
+       6. DARK TITANIUM IPHONE 16 PRO MOCKUP CHROME
+       ======================================================================== */
+    .iphone {
+      position: relative;
+      width: 292px;
+      border-radius: 46px;
+      padding: 10px;
+      background: linear-gradient(145deg, #3A3A3E 0%, #1F1F22 45%, #2B2B2F 100%);
+      box-shadow: var(--phone-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+      user-select: none;
+      transition: transform 0.5s var(--ease);
+    }
+
+    .iphone-hero {
+      width: 308px;
+      transform: rotateY(-8deg) rotateX(2deg) rotateZ(-1.2deg);
+    }
+    html[dir="rtl"] .iphone-hero {
+      transform: rotateY(8deg) rotateX(2deg) rotateZ(1.2deg);
+    }
+    .iphone-hero:hover {
+      transform: rotateY(-3deg) rotateX(1deg) rotateZ(0deg);
+    }
+    html[dir="rtl"] .iphone-hero:hover {
+      transform: rotateY(3deg) rotateX(1deg) rotateZ(0deg);
+    }
+
+    @media (max-width: 480px) {
+      .iphone, .iphone-hero {
+        width: min(290px, 88vw);
+        transform: none !important;
+      }
+    }
+
+    /* Side hardware buttons */
+    .iphone::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 108px;
+      width: 3px;
+      height: 28px;
+      background: #2C2C30;
+      border-radius: 2px 0 0 2px;
+      box-shadow: 0 42px 0 #2C2C30, 0 82px 0 #2C2C30;
+    }
+    .iphone::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 146px;
+      width: 3px;
+      height: 58px;
+      background: #2C2C30;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .iphone-screen {
+      position: relative;
+      width: 100%;
+      background-color: var(--bg);
+      border-radius: 36px;
+      overflow: hidden;
+      border: 2px solid #0C0C0E;
+      display: flex;
+      flex-direction: column;
+      min-height: 560px;
+      color: var(--ink);
+      text-align: start;
+    }
+
+    .iphone-statusbar {
+      height: 36px;
+      padding: 10px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      position: relative;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    .iphone-island {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 22px;
+      background-color: #09090B;
+      border-radius: 999px;
+    }
+
+    .iphone-status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .iphone-body {
+      flex: 1;
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .iphone-nav {
+      border-top: 1px solid var(--hairline);
+      background-color: var(--bg);
+      padding: 7px 6px 12px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .m-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .m-nav-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .m-nav-item.active .m-nav-circle {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Compact mockup internal components matching index.html */
+    .m-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .m-h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .m-sub {
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .m-micro {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 5px;
+    }
+    .m-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background-color: #181818;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .m-card-outline {
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 9px 11px;
+    }
+    .m-card-soft {
+      background-color: var(--surface);
+      border-radius: 15px;
+      padding: 12px;
+    }
+    .m-pill-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .m-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 600;
+      background-color: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .m-pill.dark {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .m-pill.outline {
+      background-color: var(--bg);
+      border: 1px solid var(--hairline-strong);
+    }
+    .m-week-dots {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .m-dot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 7.5px;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+    .m-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+    .m-dot.on {
+      background-color: var(--ink);
+      border-color: var(--ink);
+    }
+    .m-dot.today {
+      box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.6px var(--ink);
+    }
+    .m-cover {
+      display: block;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 5px 12px rgba(10, 10, 10, 0.16);
+      flex-shrink: 0;
+    }
+    .m-cover svg { display: block; width: 100%; height: 100%; }
+
+    /* Split Hero Card inside Library Mockup */
+    .m-hero-split {
+      position: relative;
+      display: flex;
+      min-height: 148px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+    }
+    .m-hero-left {
+      flex: 1;
+      background-color: var(--bg);
+      padding: 12px 34px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .m-hero-right {
+      flex: 1;
+      background-color: var(--ink);
+      position: relative;
+    }
+    .m-hero-cover {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 102px;
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.34);
+      z-index: 2;
+    }
+    .m-hero-open {
+      position: absolute;
+      bottom: 12px;
+      right: 10px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+
+    /* ========================================================================
+       7. PRIVACY PROMISE STRIP & FINAL CTA BAND
+       ======================================================================== */
+    .privacy-section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg);
+    }
+
+    .privacy-header {
+      max-width: 580px;
+      margin-bottom: 44px;
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .privacy-col {
+      padding: 32px 28px 32px 0;
+      border-inline-end: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .privacy-col:not(:first-child) {
+      padding-inline-start: 28px;
+    }
+    .privacy-col:last-child {
+      border-inline-end: none;
+      padding-inline-end: 0;
+    }
+
+    .privacy-col h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    html[lang="ar"] .privacy-col h3 { letter-spacing: 0; }
+
+    .privacy-col p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 820px) {
+      .privacy-grid {
+        grid-template-columns: 1fr;
+      }
+      .privacy-col, .privacy-col:not(:first-child) {
+        padding: 24px 0;
+        border-inline-end: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .privacy-col:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .closing-band {
+      padding: 96px 0;
+      background-color: var(--bg-band);
+      border-bottom: 1px solid var(--hairline);
+      text-align: center;
+    }
+
+    .closing-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .closing-title {
+      margin: 0;
+      font-size: clamp(30px, 4.2vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+    html[lang="ar"] .closing-title {
+      letter-spacing: 0;
+      line-height: 1.28;
+    }
+
+    .closing-sub {
+      margin: 0;
+      font-size: 16.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* ========================================================================
+       8. CLEAN FOOTER
+       ======================================================================== */
+    .site-footer {
+      padding: 36px 0 44px;
+      background-color: var(--bg);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    /* ========================================================================
+       9. SCROLL REVEAL (PREFERS-REDUCED-MOTION COMPLIANT)
+       ======================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .iphone-hero {
+        transform: none !important;
+      }
+    }
+
+    /* ========================================================================
+       10. ACCESSIBLE DOWNLOAD / INSTALL MODAL
+       ======================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 10, 10, 0.48);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 24px 64px rgba(10, 10, 10, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: modalUp 0.26s var(--ease) both;
+    }
+    @keyframes modalUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background-color: var(--surface-hover); }
+
+    .install-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--surface);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .install-tab {
+      min-height: 38px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .install-tab.active {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .install-steps {
+      margin: 0;
+      padding: 14px 16px;
+      background-color: var(--surface);
+      border-radius: 16px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .install-steps li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .step-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background-color: var(--ink);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      gap: 8px;
+    }
+    .waitlist-input {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+    .waitlist-input:focus { border-color: var(--ink); }
+
+    .modal-divider {
+      border: none;
+      border-top: 1px solid var(--hairline);
+      margin: 2px 0;
+    }
+
+    .waitlist-msg {
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Accessible Download & Install Modal -->
+  <div class="modal-backdrop" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="dlModalTitle">
+    <div class="modal-panel" id="dlModalPanel"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. BILINGUAL CONTENT DICTIONARY (100% EN / 100% AR)
+         ====================================================================== */
+      let lang = "en";
+      let installPlatform = "ios";
+      let lastTrigger = null;
+
+      const COPY = {
+        en: {
+          docTitle: "Folio — Keep the lines worth returning to.",
+          brand: "Folio",
+          navFeatures: "Features",
+          navArabic: "Arabic RTL",
+          navPrivacy: "Privacy",
+          ctaDownload: "Download Folio",
+          ctaExplore: "Explore features",
+          heroEyebrow: "Private · Local-First · English & Arabic RTL",
+          heroTitle: "Keep the lines worth returning to.",
+          heroSub: "A quiet, local-first commonplace book for physical books. Capture pages with on-device OCR, protect source provenance, focus while reading, and revisit ideas over time.",
+          heroMeta1: "100% on-device storage",
+          heroMeta2: "Zero feeds or ads",
+          heroMeta3: "Native EN & AR",
+
+          r1Num: "01 · HOME & RHYTHM",
+          r1Title: "A calm daily rhythm, with one thought pinned.",
+          r1Desc: "Open Folio to a quiet dashboard built around your physical books—never a noisy social feed. Track your Monday–Sunday reading streak with a built-in grace day, launch your focus timer, and keep one meaningful quote front and center.",
+          r1Points: [
+            "Live Reading Streak with M–S weekly dot strip and automatic grace day",
+            "Pinned Thought card displaying one chosen passage in classic editorial serif",
+            "One-tap Capture page, Quick note, and 6-book curated Display Shelf"
+          ],
+
+          r2Num: "02 · PAGE CAPTURE",
+          r2Title: "Snap a physical page. Scan it on-device.",
+          r2Desc: "Capture a paragraph mid-chapter without breaking reading flow. Follow a calm 3-step flow—Page, Review, Locate—while Folio compresses your photo directly into local IndexedDB so your archive stays fast and private.",
+          r2Points: [
+            "3-step guided workflow: 1. Page → 2. Review → 3. Locate",
+            "Automatic canvas image compression stored locally in IndexedDB",
+            "Side-by-side page thumbnail reference while refining your quote and note"
+          ],
+
+          r3Num: "03 · STRICT PROVENANCE",
+          r3Title: "Three separate layers. Never lose the source.",
+          r3Desc: "Highlights lose trust when paraphrases blur into verbatim quotes. Every saved entry in Folio keeps Edited text, read-only Raw OCR, and your Personal Note strictly separated—linked to a full-screen zoomable page photo.",
+          r3Points: [
+            "Edited layer for clean typography with optional pale-yellow highlight",
+            "Read-only Raw OCR layer preserving the original verbatim scan",
+            "Dedicated Personal Note layer plus full-screen zoomable page lightbox"
+          ],
+
+          r4Num: "04 · YOUR LIBRARY",
+          r4Title: "Every physical edition, honestly cataloged.",
+          r4Desc: "Browse your shelf by title, author, or status. Folio pairs bespoke editorial book covers with its signature black-and-white split NOW READING hero card, plus exact-edition catalog lookup by title, ISBN, or manual entry.",
+          r4Points: [
+            "High-contrast split black/white NOW READING card with reading progress",
+            "Instant search, author filtering, and All / Reading / Finished pills",
+            "Add exact physical editions via Search, 13-digit ISBN, or Manual entry"
+          ],
+
+          r5Num: "05 · ASK YOUR LIBRARY",
+          r5Title: "Query your books with honest synthesis.",
+          r5Desc: "Before an exam, essay, or decision, search across your entire library or scope to a single title. Library synthesis is always visually separated from verbatim quotes and your personal notes—with an instant toggle to turn AI off.",
+          r5Points: [
+            "Strict visual separation: AI Synthesis, Verbatim Quotes, and Personal Notes",
+            "Smart English & Arabic stopword filtering plus author and chapter matching",
+            "One-tap Settings switch for verbatim-only search anytime"
+          ],
+
+          r6Num: "06 · READING FOCUS",
+          r6Title: "A distraction-free clock that respects real time.",
+          r6Desc: "Anchor reading sessions directly to the book in your hands. Powered by timestamp math instead of fragile intervals, Folio stays accurate even when your phone locks, chimes softly on completion, and refuses to log fake minutes.",
+          r6Points: [
+            "Timestamp-accurate countdown across screen locks and background tabs",
+            "Manual min : sec duration entry alongside 15m, 25m, 45m, and 60m presets",
+            "Gentle completion chime and honest session logging tied to each book"
+          ],
+
+          r7Num: "07 · INSIGHTS & REFLECTIONS",
+          r7Title: "Quiet reflections driven by your real archive.",
+          r7Desc: "Filter your reading habits across Week, Month, or All time. Track focus minutes, saved passages, active books, a rolling activity bar chart, real Monday–Sunday week dots, and your ranked Top sources.",
+          r7Points: [
+            "Dynamic Week, Month, and All time filtering across every metric",
+            "Interactive rolling bar chart and real calendar-week activity strip",
+            "Ranked Top sources ordered by kept passages and logged focus minutes"
+          ],
+
+          r8Num: "08 · SPACED RETURNS",
+          r8Title: "Return to great lines before they fade.",
+          r8Desc: "Highlights shouldn't gather dust. Schedule calm spaced-repetition returns by cadence, work through clearly separated Due, Upcoming, and Paused queues, and reschedule in one tap with Revisited.",
+          r8Points: [
+            "Flexible cadence: Tomorrow, Every 3 days, Weekly, or Every 2 weeks",
+            "Clean Due Returns, Upcoming, and Paused queues with revisit counters",
+            "One-tap Revisited advances the next due date automatically"
+          ],
+
+          r9Num: "09 · BILINGUAL ARABIC RTL",
+          r9Title: "Native Arabic and English—never mixed, never mirrored as an afterthought.",
+          r9Desc: "Switch between English (LTR) and Arabic (RTL) inside Profile & Settings. Every label, navigation direction, numeral format, and curated classical library adapts natively with dedicated Arabic typography.",
+          r9Points: [
+            "True right-to-left layout, Eastern/Western numeral localization, and Arabic serif quotes",
+            "Zero language mixing between English and Arabic reading archives",
+            "Pre-curated Arabic classics ready to read and catalog"
+          ],
+
+          privacyEyebrow: "BUILT FOR TRUST",
+          privacyTitle: "Your reading life belongs on your device.",
+          p1Title: "100% Local-First",
+          p1Desc: "Books, notes, and schedules live in localStorage while compressed page photos stay in on-device IndexedDB—fast, offline-ready, and yours.",
+          p2Title: "Private Accounts",
+          p2Desc: "Per-account isolated archives keep each reader's shelf, sessions, and saved passages cleanly separated on shared devices.",
+          p3Title: "Zero Noise",
+          p3Desc: "No social feeds, no follower counts, no algorithmic recommendations, and no ads interrupting quiet reading.",
+
+          closingTitle: "A quiet home for every book you finish.",
+          closingSub: "Install Folio on your phone or save the standalone local-first web build to start your private commonplace book.",
+          footerCopyright: "© 2026 Folio. Local-first reading companion.",
+
+          modalTitle: "Get Folio",
+          modalSub: "Folio runs privately on your phone with zero cloud lock-in. Install it to your Home Screen or join the native app release list.",
+          tabIos: "iPhone (Safari)",
+          tabAndroid: "Android (Chrome)",
+          iosSteps: [
+            "Open the Folio standalone web app in Safari on your iPhone.",
+            "Tap the Share button at the bottom of the screen.",
+            "Choose Add to Home Screen for a full-screen, offline-ready icon."
+          ],
+          androidSteps: [
+            "Open the Folio standalone web app in Chrome on Android.",
+            "Tap the three-dot menu in the top-right corner.",
+            "Select Add to Home screen or Install app."
+          ],
+          waitlistLabel: "Native iOS & Android TestFlight / Play Beta",
+          waitlistPlaceholder: "you@example.com",
+          waitlistBtn: "Notify me",
+          waitlistOk: "You're on the quiet release list. No spam, ever.",
+          waitlistErr: "Please enter a valid email address.",
+          fallbackLabel: "Want to open Folio on the web right now?",
+          fallbackBtn: "Open Folio Web App",
+          closeAria: "Close modal"
+        },
+        ar: {
+          docTitle: "فوليو — احفظ السطور التي تستحق العودة إليها.",
+          brand: "فوليو",
+          navFeatures: "المزايا",
+          navArabic: "العربية RTL",
+          navPrivacy: "الخصوصية",
+          ctaDownload: "تحميل فوليو",
+          ctaExplore: "استكشف المزايا",
+          heroEyebrow: "خاص · محلي أولاً · العربية والإنجليزية",
+          heroTitle: "احفظ السطور التي تستحق العودة إليها.",
+          heroSub: "دفتر اقتباسات هادئ ومحلي بالكامل للكتب الورقية. التقط الصفحات بالمسح المحلي، حافظ على أصل النص، ركّز أثناء القراءة، وعُد لأفكارك في وقتها.",
+          heroMeta1: "تخزين محلي ١٠٠٪",
+          heroMeta2: "دون إعلانات أو شبكات",
+          heroMeta3: "دعم أصيل للعربية",
+
+          r1Num: "٠١ · الرئيسية والإيقاع اليومي",
+          r1Title: "إيقاع قراءة هادئ، وفكرة واحدة مثبّتة أمامك.",
+          r1Desc: "افتح فوليو على شاشة هادئة تتمحور حول كتبك الورقية دون ضجيج. تابع سلسلة قراءتك الأسبوعية مع يوم سماح تلقائي، وابدأ مؤقّت التركيز، وثبّت اقتباساً واحداً يعود بك إلى جوهر ما تقرأ.",
+          r1Points: [
+            "سلسلة قراءة حقيقية مع شريط نقاط الأسبوع ويوم سماح مرن",
+            "بطاقة فكرة مثبّتة بخط طباعي كلاسيكي وإسناد دقيق للصفحة",
+            "أزرار سريعة لالتقاط صفحة أو تدوين ملاحظة ورفّ عرض منسّق"
+          ],
+
+          r2Num: "٠٢ · التقاط الصفحات",
+          r2Title: "صوّر الصفحة الورقية. واستخرج نصّها محلياً.",
+          r2Desc: "احفظ فقرة في منتصف الفصل دون أن ينقطع تركيزك. مسار هادئ من ثلاث خطوات — الصفحة، المراجعة، الموقع — مع ضغط الصور تلقائياً داخل IndexedDB المحلي ليبقى أرشيفك سريعاً وخاصاً.",
+          r2Points: [
+            "مسار واضح من ٣ خطوات: ١. الصفحة ← ٢. المراجعة ← ٣. الموقع",
+            "ضغط تلقائي للصور وتخزينها محلياً في IndexedDB",
+            "معاينة مصغّرة للصفحة بجانب الحقول أثناء مراجعة النص"
+          ],
+
+          r3Num: "٠٣ · فصل المصادر",
+          r3Title: "ثلاث طبقات منفصلة. لا تفقد أصل النص أبداً.",
+          r3Desc: "تفقد الملاحظات موثوقيتها عندما تختلط الصياغة الشخصية بالاقتباس الحرفي. يفصل فوليو في كل مقتطف بين النص المحرّر، والنص الخام للقراءة فقط، وملاحظتك الشخصية، مع عارض مكبّر لصورة الصفحة.",
+          r3Points: [
+            "طبقة المحرّر للنص النظيف مع تمييز اختياري بالأصفر الباهت",
+            "طبقة النص الخام (Raw OCR) ثابتة للقراءة فقط لحفظ المسح الأصلي",
+            "طبقة مستقلة للملاحظة الشخصية ومعاينة كاملة لصورة الصفحة"
+          ],
+
+          r4Num: "٠٤ · مكتبتك",
+          r4Title: "كل طبعة ورقية مفهرسة بدقة وأمانة.",
+          r4Desc: "تصفّح مكتبتك حسب العنوان أو المؤلف أو حالة القراءة. يجمع فوليو بين أغلفة مصممة بعناية وبطاقة «يقرأ الآن» المقسّمة بالأبيض والأسود، مع إضافة الطبعات بالبحث أو رقم ISBN أو الإدخال اليدوي.",
+          r4Points: [
+            "بطاقة «يقرأ الآن» عالية التباين مع نسبة التقدم وعدد المحفوظات",
+            "بحث فوري وتصفية حسب المؤلف وحالة القراءة",
+            "إضافة الطبعة الدقيقة بالبحث أو ISBN أو الإدخال اليدوي"
+          ],
+
+          r5Num: "٠٥ · اسأل مكتبتك",
+          r5Title: "ابحث في كتبك بخلاصة أمينة ومنفصلة.",
+          r5Desc: "قبل امتحان أو مقال أو قرار مهم، ابحث في مكتبتك كاملة أو داخل كتاب واحد. تبقى الخلاصة الذكية مفصولة بصرياً عن المقتطفات الحرفية وملاحظاتك الشخصية، مع خيار فوري لإيقاف التلخيص الذكي.",
+          r5Points: [
+            "فصل صريح بين الخلاصة الذكية، والمقتطفات الحرفية، وملاحظاتك",
+            "تصفية ذكية لكلمات التوقف بالعربية والإنجليزية مع البحث بالمؤلف",
+            "مفتاح مباشر في الإعدادات للبحث الحرفي فقط متى شئت"
+          ],
+
+          r6Num: "٠٦ · جلسة التركيز",
+          r6Title: "مؤقّت قراءة هادئ يحترم الوقت الحقيقي.",
+          r6Desc: "اربط جلساتك مباشرة بالكتاب الذي بين يديك. يعتمد المؤقّت على حساب الطابع الزمني ليبقى دقيقاً حتى عند قفل شاشة الهاتف، مع تنبيه صوتي هادئ وتسجيل صادق لدقائق القراءة.",
+          r6Points: [
+            "عدّاد دقيق بالطابع الزمني لا يتأثر بقفل الشاشة أو الخلفية",
+            "إدخال يدوي للدقائق والثواني بجانب مدد جاهزة (١٥، ٢٥، ٤٥، ٦٠ د)",
+            "جرس هادئ عند الانتهاء وتسجيل أمين للجلسة لكل كتاب"
+          ],
+
+          r7Num: "٠٧ · الإحصاءات والتأملات",
+          r7Title: "قراءة هادئة لعاداتك من أرشيفك الحقيقي.",
+          r7Desc: "تصفّح نشاطك حسب الأسبوع أو الشهر أو الكل. راقب دقائق التركيز، وعدد المقتطفات، والكتب النشطة، ومخطط النشاط التفاعلي، ونقاط الأسبوع الفعلية، وأهم المصادر مرتّبة بدقة.",
+          r7Points: [
+            "تصفية ديناميكية حسب الأسبوع أو الشهر أو السجل الكامل",
+            "مخطط أعمدة تفاعلي وشريط أيام الأسبوع الحقيقي",
+            "قائمة أهم المصادر مرتّبة بعدد المحفوظات ودقائق التركيز"
+          ],
+
+          r8Num: "٠٨ · تذكيرات المراجعة المتباعدة",
+          r8Title: "عُد إلى السطور المهمة قبل أن تتلاشى.",
+          r8Desc: "لا تترك اقتباساتك منسية. جدوِل مراجعات هادئة حسب التكرار الذي تختاره، وتابع قوائم المراجعات المستحقة والقادمة والموقوفة، وجدوِل المراجعة التالية بضغطة واحدة.",
+          r8Points: [
+            "تكرار مرن: غداً، كل ٣ أيام، أسبوعياً، أو كل أسبوعين",
+            "فصل واضح بين المستحقة والقادمة والموقوفة مع عدّاد للمراجعات",
+            "زر «تمت المراجعة» يحدّث الموعد القادم تلقائياً"
+          ],
+
+          r9Num: "٠٩ · العربية الأصلية RTL",
+          r9Title: "عربية وإنجليزية أصيلتان — بلا خلط ولا ترجمة سطحية.",
+          r9Desc: "بدّل بين الإنجليزية والعربية من الإعدادات في أي لحظة. يتكيّف كل عنصر واتجاه وتنسيق أرقام ومكتبة كلاسيكية عربية بشكل كامل يحترم جمال الحرف العربي.",
+          r9Points: [
+            "اتجاه يمين إلى يسار أصيل وتوطين الأرقام وخطوط عربية واضحة",
+            "فصل تام بين الأرشيف العربي والإنجليزي دون خلط للغات",
+            "مجموعة مختارة من روائع الأدب العربي جاهزة للاقتناء"
+          ],
+
+          privacyEyebrow: "مبني على الثقة",
+          privacyTitle: "حياتك القرائية ملكك وحدك على جهازك.",
+          p1Title: "محلي أولاً ١٠٠٪",
+          p1Desc: "تُحفظ كتبك وملاحظاتك محلياً في localStorage بينما تبقى صور الصفحات المضغوطة داخل IndexedDB على جهازك دون سحابة.",
+          p2Title: "حسابات خاصة معزولة",
+          p2Desc: "كل حساب يملك أرشيفه المستقل تماماً لحماية مكتبتك ومقتطفاتك الخاصة على الأجهزة المشتركة.",
+          p3Title: "بلا ضجيج",
+          p3Desc: "لا خلاصات اجتماعية، ولا عدّادات متابعين، ولا إعلانات تقاطع هدوء القراءة.",
+
+          closingTitle: "بيت هادئ لكل كتاب تُنهيه.",
+          closingSub: "ثبّت فوليو على هاتفك أو احفظ النسخة المستقلة المحلية لتبدأ دفتر اقتباساتك الخاص.",
+          footerCopyright: "© ٢٠٢٦ فوليو. رفيق قراءة محلي خاص.",
+
+          modalTitle: "احصل على فوليو",
+          modalSub: "يعمل فوليو بخصوصية كاملة على جهازك دون ارتباط بسحابة. ثبّته على الشاشة الرئيسية أو سجّل لإصدار التطبيق الأصلي.",
+          tabIos: "آيفون (Safari)",
+          tabAndroid: "أندرويد (Chrome)",
+          iosSteps: [
+            "افتح ملف تطبيق فوليو المستقل عبر متصفح Safari على آيفون.",
+            "اضغط على زر المشاركة في أسفل الشاشة.",
+            "اختر «إضافة إلى الشاشة الرئيسية» للحصول على أيقونة تعمل دون اتصال."
+          ],
+          androidSteps: [
+            "افتح ملف تطبيق فوليو المستقل عبر Chrome على أندرويد.",
+            "اضغط على قائمة النقاط الثلاث في أعلى الشاشة.",
+            "اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»."
+          ],
+          waitlistLabel: "إشعار إطلاق نسختي iOS و Android الأصليتين",
+          waitlistPlaceholder: "name@example.com",
+          waitlistBtn: "أبلغني",
+          waitlistOk: "تم تسجيلك في قائمة الإطلاق الهادئة. لا رسائل مزعجة أبداً.",
+          waitlistErr: "يرجى إدخال بريد إلكتروني صحيح.",
+          fallbackLabel: "تودّ فتح فوليو مباشرة على الويب الآن؟",
+          fallbackBtn: "فتح تطبيق فوليو على الويب",
+          closeAria: "إغلاق النافذة"
+        }
+      };
+
+      const t = (k) => COPY[lang][k];
+
+      /* ======================================================================
+         2. FOLIO INLINE SVG BRAND MARK & ICONS
+         ====================================================================== */
+      const FOLIO_MARK_PATHS = `
+        <path d="M50,50 C42,42 30,38 18,37 L18,68 C30,69 42,73 50,81" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M50,50 C58,42 70,38 82,37 L82,68 C70,69 58,73 50,81" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M50,50 L50,82" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="butt"/>
+        <path d="M18,45 L9,45 L9,76 C26,77 40,82 50,89" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M82,45 L91,45 L91,76 C74,77 60,82 50,89" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M25,48.5 C32,49.5 39,52 43,55.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+        <path d="M25,59 C32,60 39,62.5 43,66" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+        <path d="M75,48.5 C68,49.5 61,52 57,55.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+        <path d="M75,59 C68,60 61,62.5 57,66" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"/>
+        <path d="M48.5,50 C48.5,40 52,33 56,26 L59.5,28 C55,34.5 52.5,41 52.5,50 Z" fill="currentColor"/>
+        <path d="M52,33 C51,20 59,13 72,13 C71,26 64,33 52,33 Z" fill="currentColor"/>
+        <path d="M46,39 C38,38 32,31 33,21 C41,23 47,30 46,39 Z" fill="currentColor"/>
+      `;
+
+      function brandLockup(heightPx = 30, forceLang = null) {
+        const lg = forceLang || lang;
+        if (lg === "ar") {
+          return `
+            <span class="brand-link" aria-label="فوليو">
+              <svg style="height:${heightPx}px; width:auto; display:block;" viewBox="5 10 90 84" aria-hidden="true">${FOLIO_MARK_PATHS}</svg>
+              <span class="brand-ar-word" style="font-size:${Math.round(heightPx * 0.78)}px;">فوليو</span>
+            </span>
+          `;
+        }
+        return `
+          <svg class="brand-logo-svg" style="height:${heightPx}px;" viewBox="4 10 294 84" aria-label="Folio">
+            <g>${FOLIO_MARK_PATHS}</g>
+            <g transform="translate(102, 18) scale(1.14)" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter">
+              <path d="M8.1,12 L8.1,48 M6,14.1 L30,14.1 M6,30 L25.5,30"/>
+              <circle cx="56" cy="30" r="15.9"/>
+              <path d="M86.5,12 L86.5,45.9 L109,45.9"/>
+              <path d="M119.5,12 L119.5,48"/>
+              <circle cx="151" cy="30" r="15.9"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      const MINI_ICONS = {
+        home: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2L3 10.6V20a1.5 1.5 0 0 0 1.5 1.5H9.5v-6h5v6h5A1.5 1.5 0 0 0 21 20v-9.4L12 3.2z"/></svg>`,
+        library: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 2A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20v-2H6.5a.5.5 0 0 1 0-1H20V2H6.5z"/></svg>`,
+        ask: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 4.9 4.1 8.5 9 9-4.9.5-8.5 4.1-9 9-.5-4.9-4.1-8.5-9-9 4.9-.5 8.5-4.1 9-9z"/></svg>`,
+        insights: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="8" rx="2"/><rect x="10" y="8" width="4" height="13" rx="2"/><rect x="16" y="4" width="4" height="17" rx="2"/></svg>`,
+        reminders: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.5l-1.7 2.2A1 1 0 0 0 4.1 17h15.8a1 1 0 0 0 .8-1.3L19 13.5V9a7 7 0 0 0-7-7zm0 20a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 22z"/></svg>`,
+        flame: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2.1c.2 2.8-.9 4.9-2.6 6.7-.5.6-1.1 1.2-1.5 1.9-.5-.8-.8-1.8-.8-2.9C6.3 9.7 5 12.1 5 14.7 5 18.7 8.1 22 12 22s7-3.3 7-7.3c0-4.8-2.6-9.2-5.5-12.6z"/></svg>`,
+        timer: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>`,
+        camera: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+        note: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+        close: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+      };
+
+      /* ======================================================================
+         3. MINIATURE BESPOKE SVG BOOK COVERS (AUTHENTIC TO INDEX.HTML)
+         ====================================================================== */
+      function miniCover(id, styleAttr = "width:100%; aspect-ratio:2/3;") {
+        let svg = "";
+        if (id === "think-and-grow-rich") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#EFECE2"/><rect x="14" y="14" width="172" height="272" fill="none" stroke="#D4A72C" stroke-width="1.6"/><text x="100" y="94" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1E4D2B">THINK</text><text x="100" y="124" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#D4A72C">&amp;</text><text x="100" y="158" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1E4D2B">GROW</text><text x="100" y="196" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1E4D2B">RICH</text><text x="100" y="246" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="11.5" fill="#B71C1C">NAPOLEON HILL</text></svg>`;
+        } else if (id === "manifest") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#E6681B"/><text x="100" y="76" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10.5" letter-spacing="2" fill="#1C1917">ROXIE NAFOUSI</text><text x="100" y="158" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="27" letter-spacing="3" fill="#1C1917">MANIFEST</text></svg>`;
+        } else if (id === "atomic-habits") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#F7F3EA"/><text x="100" y="96" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="#B57E1A">Atomic</text><text x="100" y="136" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="#A67012">Habits</text><circle cx="100" cy="204" r="14" fill="#C48D20"/><circle cx="100" cy="204" r="30" fill="none" stroke="#C48D20" stroke-width="2" stroke-dasharray="2 6"/><text x="100" y="274" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="17" fill="#111">James Clear</text></svg>`;
+        } else if (id === "dune") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#B52214"/><circle cx="100" cy="130" r="64" fill="#F2C864"/><text x="100" y="54" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="38" letter-spacing="5" fill="#F4EBD0">DUNE</text><path d="M0 206 Q70 176 140 200 T200 194 L200 300 L0 300 Z" fill="#8C1D11"/><text x="100" y="278" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="11" letter-spacing="2.5" fill="#F4EBD0">FRANK HERBERT</text></svg>`;
+        } else if (id === "meditations") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#0D2C3A"/><text x="100" y="34" text-anchor="middle" font-family="sans-serif" font-size="9.5" letter-spacing="2" fill="#E8ECEE">MARCUS AURELIUS</text><text x="100" y="66" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="21" fill="#D8A94B">MEDITATIONS</text><ellipse cx="104" cy="156" rx="40" ry="50" fill="#D7D5CE"/><path d="M26 300 C36 240 70 220 100 220 C138 220 172 242 180 300 Z" fill="#CFCBC2"/></svg>`;
+        } else if (id === "al-ayyam") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#F4EFE4"/><rect x="18" y="18" width="164" height="264" fill="none" stroke="#6B1D28" stroke-width="2"/><text x="100" y="142" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="42" fill="#6B1D28">الأيام</text><text x="100" y="206" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#2B1C1E">طه حسين</text></svg>`;
+        } else if (id === "muqaddimah") {
+          svg = `<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#172A46"/><rect x="18" y="18" width="164" height="264" fill="none" stroke="#C7A85A" stroke-width="2"/><text x="100" y="128" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#F3EBD6">مقدمة</text><text x="100" y="166" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#C7A85A">ابن خلدون</text></svg>`;
+        }
+        return `<span class="m-cover" style="${styleAttr}">${svg}</span>`;
+      }
+
+      /* ======================================================================
+         4. IPHONE MOCKUP FRAME & SCREEN BUILDERS
+         ====================================================================== */
+      function phoneFrame(slotName, activeTab, bodyHtml, opts = {}) {
+        const isHero = opts.hero === true;
+        const screenDir = opts.forceRtl ? "rtl" : (lang === "ar" ? "rtl" : "ltr");
+        const navLabels = opts.forceRtl || lang === "ar"
+          ? ["الرئيسية", "المكتبة", "اسأل", "الإحصاءات", "التذكيرات"]
+          : ["Home", "Library", "Ask", "Insights", "Reminders"];
+        const tabs = ["home", "library", "ask", "insights", "reminders"];
+        const showNav = opts.hideNav !== true;
+
+        return `
+          <!-- data-mockup-slot="${slotName}" : Swap this CSS iPhone frame with an exported PNG/WebP <img> if desired -->
+          <div class="iphone ${isHero ? "iphone-hero" : ""}" data-mockup-slot="${slotName}" aria-hidden="true">
+            <div class="iphone-screen" dir="${screenDir}">
+              <div class="iphone-statusbar">
+                <span>9:41</span>
+                <span class="iphone-island"></span>
+                <span class="iphone-status-icons">
+                  <svg width="13" height="9" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="2.5" height="4" rx="0.8"/><rect x="4" y="4" width="2.5" height="6" rx="0.8"/><rect x="8" y="2" width="2.5" height="8" rx="0.8"/><rect x="12" y="0" width="2.5" height="10" rx="0.8"/></svg>
+                  <svg width="18" height="9" viewBox="0 0 22 11" fill="none"><rect x="0.7" y="0.7" width="18" height="9.6" rx="2.4" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.6" width="13" height="5.8" rx="1" fill="currentColor"/><rect x="19.6" y="3.5" width="1.8" height="4" rx="0.8" fill="currentColor"/></svg>
+                </span>
+              </div>
+              <div class="iphone-body">${bodyHtml}</div>
+              ${showNav ? `
+                <div class="iphone-nav">
+                  ${tabs.map((tb, i) => `
+                    <div class="m-nav-item ${activeTab === tb ? "active" : ""}">
+                      <span class="m-nav-circle">${MINI_ICONS[tb]}</span>
+                      <span>${navLabels[i]}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      /* Screen 0: Hero Home Dashboard */
+      function mockupHeroHome() {
+        const isAr = lang === "ar";
+        return phoneFrame("hero-home-dashboard", "home", `
+          <div class="m-top">
+            <div>
+              ${brandLockup(22)}
+              <div class="m-sub">${isAr ? "الثلاثاء، ٢٢ ديسمبر" : "Tuesday, December 22"}</div>
+            </div>
+            <span class="m-avatar">${isAr ? "س أ" : "SA"}</span>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "سلسلة القراءة" : "READING STREAK"}</div>
+            <div class="m-card-outline">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span style="width:24px; height:24px; border-radius:999px; background:var(--ink); color:#FFF; display:inline-flex; align-items:center; justify-content:center;">${MINI_ICONS.flame}</span>
+                  <div>
+                    <div style="font-size:11.5px; font-weight:800; line-height:1.15;">${isAr ? "يومان" : "2 days"}</div>
+                    <div style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "قرأت اليوم" : "Active today"}</div>
+                  </div>
+                </div>
+                <span class="mono" style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "٢ / ٧" : "2 / 7 this week"} ›</span>
+              </div>
+              <div class="m-week-dots">
+                ${(isAr ? ["ن","ث","ر","خ","ج","س","ح"] : ["M","T","W","T","F","S","S"]).map((d, i) => `
+                  <span class="m-dot-col"><span class="m-dot ${i < 2 ? "on" : ""} ${i === 1 ? "today" : ""}"></span>${d}</span>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "جلسة القراءة" : "READING FOCUS"}</div>
+            <div class="m-card-outline" style="display:flex; align-items:center; gap:9px;">
+              <span style="width:28px; height:28px; border-radius:999px; background:var(--surface); display:inline-flex; align-items:center; justify-content:center;">${MINI_ICONS.timer}</span>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:11px; font-weight:700;">${isAr ? "تركيز" : "Focus"}</div>
+                <div style="font-size:9px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isAr ? "الأيام" : "Think and Grow Rich"}</div>
+              </div>
+              <span class="mono" style="font-size:13px; font-weight:700;" dir="ltr">${isAr ? "٢٥:٠٠" : "25:00"}</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            <span class="m-pill dark" style="padding:8px 8px;">${MINI_ICONS.camera}<span>${isAr ? "التقاط صفحة" : "Capture page"}</span></span>
+            <span class="m-pill" style="padding:8px 8px;">${MINI_ICONS.note}<span>${isAr ? "ملاحظة سريعة" : "Quick note"}</span></span>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "كتب للعرض" : "DISPLAY SHELF"}</div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:7px;">
+              ${miniCover(isAr ? "al-ayyam" : "atomic-habits")}
+              ${miniCover(isAr ? "muqaddimah" : "dune")}
+              ${miniCover(isAr ? "al-ayyam" : "meditations")}
+            </div>
+          </div>
+        `, { hero: true });
+      }
+
+      /* Screen 1: Home Scrolled (Your Shelf + Pinned Thought) */
+      function mockupPinnedThought() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-1-pinned-thought", "home", `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px;">
+              <span style="font-size:13px; font-weight:800;">${isAr ? "رفّك" : "Your shelf"}</span>
+              <span style="font-size:9px; color:var(--ink-muted);">${isAr ? "عرض الكل" : "See all"}</span>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div style="width:76px;">
+                ${miniCover(isAr ? "al-ayyam" : "think-and-grow-rich", "width:76px; height:114px;")}
+                <div style="font-size:9.5px; font-weight:700; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isAr ? "الأيام" : "Think and Grow Rich"}</div>
+                <div style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "قيد القراءة" : "Reading"}</div>
+              </div>
+              <div style="width:76px;">
+                ${miniCover(isAr ? "muqaddimah" : "manifest", "width:76px; height:114px;")}
+                <div style="font-size:9.5px; font-weight:700; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isAr ? "مقدمة ابن خلدون" : "Manifest"}</div>
+                <div style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "قيد القراءة" : "Reading"}</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:4px;">
+            <div style="font-size:13px; font-weight:800; margin-bottom:7px;">${isAr ? "فكرة مثبّتة" : "Pinned thought"}</div>
+            <div class="m-card-soft" style="padding:16px 14px; display:flex; flex-direction:column; gap:18px;">
+              <div class="serif" style="font-size:${isAr ? "14px" : "13.5px"}; line-height:1.5; ${isAr ? "" : "letter-spacing:0.03em; text-transform:uppercase;"}">
+                ${isAr
+                  ? "«لا يذكر لهذا اليوم اسماً، ولا يستطيع أن يضعه حيث وضعه الله من الشهر والسنة.»"
+                  : "THE STARTING POINT OF ALL ACHIEVEMENT IS DESIRE. KEEP THIS CONSTANTLY IN MIND."}
+              </div>
+              <div style="display:flex; align-items:center; gap:9px;">
+                ${miniCover(isAr ? "al-ayyam" : "think-and-grow-rich", "width:24px; height:36px;")}
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:10px; font-weight:700;">${isAr ? "الأيام" : "Think and Grow Rich"}</div>
+                  <div class="mono" style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "ص ١٤ · الجزء الأول" : "p. 37 · Ch. 1 · Desire"}</div>
+                </div>
+                <span style="color:var(--ink-subtle); font-size:12px;">›</span>
+              </div>
+            </div>
+          </div>
+        `);
+      }
+
+      /* Screen 2: Capture & On-Device OCR */
+      function mockupCaptureOCR() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-2-capture-ocr", "home", `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:28px; height:28px; border-radius:999px; background:var(--surface); display:inline-flex; align-items:center; justify-content:center; font-size:12px;">←</span>
+            <div style="flex:1; background:var(--surface); border-radius:10px; padding:6px 10px; font-size:10.5px; font-weight:700;">${isAr ? "الأيام" : "Think and Grow Rich"}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
+            <div><div style="height:3px; border-radius:99px; background:var(--ink);"></div><div style="font-size:8px; font-weight:700; margin-top:3px;">${isAr ? "١. الصفحة" : "1. Page"}</div></div>
+            <div><div style="height:3px; border-radius:99px; background:var(--ink);"></div><div style="font-size:8px; font-weight:700; margin-top:3px;">${isAr ? "٢. المراجعة" : "2. Review"}</div></div>
+            <div><div style="height:3px; border-radius:99px; background:var(--hairline);"></div><div style="font-size:8px; color:var(--ink-subtle); margin-top:3px;">${isAr ? "٣. الموقع" : "3. Locate"}</div></div>
+          </div>
+          <div class="m-card-soft" style="padding:8px; display:flex; align-items:center; gap:9px;">
+            <div style="width:34px; height:46px; border-radius:4px; background:#F8F5EE; border:1px solid var(--hairline-strong); padding:4px; display:flex; flex-direction:column; gap:3px; justify-content:center;">
+              <span style="height:2px; background:#BBB; width:90%;"></span>
+              <span style="height:4px; background:var(--highlight); width:100%;"></span>
+              <span style="height:2px; background:#BBB; width:75%;"></span>
+            </div>
+            <div>
+              <div style="font-size:10px; font-weight:700;">${isAr ? "عرض صورة الصفحة" : "View page photo"}</div>
+              <div style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "محفوظة مضغوطة في IndexedDB" : "Compressed locally in IndexedDB"}</div>
+            </div>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "النص الخام (للقراءة فقط)" : "RAW OCR (READ-ONLY)"}</div>
+            <div class="m-card-soft mono" style="font-size:9px; line-height:1.5; padding:9px;">
+              ${isAr ? "٣٧ الفصل الأول\nالقراءة المتأنية تحفظ المعنى وتثبت\nالفكرة في الذاكرة." : "37  CHAPTER 1\nThe startmg point of all achieve-\nment is desire."}
+            </div>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "الاقتباس المحرر" : "EDITED QUOTE"}</div>
+            <div class="m-card-soft serif" style="font-size:11.5px; line-height:1.45; padding:9px;">
+              ${isAr ? "«القراءة المتأنية تحفظ المعنى وتثبت الفكرة في الذاكرة.»" : "The starting point of all achievement is desire."}
+            </div>
+          </div>
+          <span class="m-pill dark" style="width:100%; padding:9px; margin-top:auto;">${isAr ? "التالي: الموقع ←" : "Next: Locate →"}</span>
+        `, { hideNav: true });
+      }
+
+      /* Screen 3: 3-Layer Provenance (Book Detail) */
+      function mockupProvenance() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-3-provenance", "library", `
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            ${miniCover(isAr ? "al-ayyam" : "think-and-grow-rich", "width:54px; height:81px;")}
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:13px; font-weight:800; line-height:1.2;">${isAr ? "الأيام" : "Think and Grow Rich"}</div>
+              <div style="font-size:9.5px; color:var(--ink-muted); margin-top:2px;">${isAr ? "طه حسين" : "Napoleon Hill"}</div>
+              <div style="height:3px; background:var(--hairline); border-radius:99px; margin-top:8px; overflow:hidden;"><div style="width:70%; height:100%; background:var(--ink);"></div></div>
+              <div class="mono" style="font-size:8.5px; color:var(--ink-muted); margin-top:3px;">${isAr ? "١٦٧ / ٢٣٨ · ٧٠٪" : "167 / 238 · 70%"}</div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--hairline); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <div class="mono" style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "ص ٦٢ · الفصل الثاني" : "p. 62 · Ch. 2 · Faith"}</div>
+            <div style="display:inline-flex; background:var(--surface); padding:2px; border-radius:999px; align-self:flex-start; gap:2px;">
+              <span style="background:var(--bg); padding:4px 9px; border-radius:999px; font-size:9px; font-weight:700;">${isAr ? "المحرر" : "Edited"}</span>
+              <span style="padding:4px 9px; font-size:9px; color:var(--ink-muted);">${isAr ? "النص الخام" : "Raw OCR"}</span>
+              <span style="padding:4px 9px; font-size:9px; color:var(--ink-muted);">${isAr ? "ملاحظة" : "Personal Note"}</span>
+            </div>
+            <p class="serif" style="margin:0; font-size:13px; line-height:1.5;">
+              ${isAr
+                ? `«وكان <mark class="hl">سياج القصب</mark> حداً لعالمه الضيق المألوف الذي يبدأ بعده المجهول.»`
+                : `Faith is the <mark class="hl">head chemist of the mind</mark> when mixed with thought.`}
+            </p>
+            <div style="font-size:9.5px; font-weight:600; text-decoration:underline;">${isAr ? "عرض صورة الصفحة" : "View page photo"}</div>
+          </div>
+          <div class="m-card-soft" style="padding:9px 10px; margin-top:4px;">
+            <div class="m-micro" style="margin-bottom:3px;">${isAr ? "ملاحظة شخصية · منفصلة" : "PERSONAL NOTE · SEPARATE"}</div>
+            <div style="font-size:9.5px; color:var(--ink-muted); line-height:1.45;">
+              ${isAr ? "الحدود المكانية الصغيرة تتسع داخل خيال الطفل." : "Repetition turns intention into steady conviction."}
+            </div>
+          </div>
+        `, { hideNav: true });
+      }
+
+      /* Screen 4: Library & Split NOW READING Monograph Card */
+      function mockupLibrarySplit() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-4-library-split", "library", `
+          <div class="m-top">
+            <div>
+              <div class="m-h1">${isAr ? "المكتبة" : "Library"}</div>
+              <div class="m-sub">${isAr ? "كتابان" : "2 books"}</div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <span style="width:28px; height:28px; border-radius:999px; background:var(--surface); display:inline-flex; align-items:center; justify-content:center; font-size:11px;">⌕</span>
+              <span style="width:28px; height:28px; border-radius:999px; background:var(--surface); display:inline-flex; align-items:center; justify-content:center; font-size:13px;">+</span>
+            </div>
+          </div>
+          <div class="m-pill-row">
+            <span class="m-pill dark">${isAr ? "كل الكتب" : "All books"}</span>
+            <span class="m-pill">${isAr ? "قيد القراءة" : "Reading"}</span>
+            <span class="m-pill">${isAr ? "مكتمل" : "Finished"}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div style="border-bottom:1px solid var(--hairline); padding-bottom:6px;">
+              <div style="font-size:10px; font-weight:700;">${isAr ? "طه حسين" : "Napoleon Hill"}</div>
+              <div style="font-size:8px; color:var(--ink-muted);">${isAr ? "كتاب · ٤ محفوظات" : "1 book · 5 kept"}</div>
+            </div>
+            <div style="border-bottom:1px solid var(--hairline); padding-bottom:6px;">
+              <div style="font-size:10px; font-weight:700;">${isAr ? "ابن خلدون" : "Roxie Nafousi"}</div>
+              <div style="font-size:8px; color:var(--ink-muted);">${isAr ? "كتاب · ٢ محفوظات" : "1 book · 1 kept"}</div>
+            </div>
+          </div>
+          <div class="m-hero-split">
+            <div class="m-hero-left">
+              <div>
+                <div class="m-micro" style="margin-bottom:2px;">${isAr ? "يقرأ الآن" : "NOW READING"}</div>
+                <div style="font-size:11.5px; font-weight:800; line-height:1.2;">${isAr ? "الأيام" : "Think and Grow Rich"}</div>
+                <div style="font-size:8.5px; color:var(--ink-muted); margin-top:2px;">${isAr ? "طه حسين" : "Napoleon Hill"}</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size:17px; color:var(--ink-muted); line-height:1;">${isAr ? "٧٠٪" : "70%"}</div>
+                <div style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "٥ محفوظ" : "5 kept"}</div>
+              </div>
+            </div>
+            <div class="m-hero-right">
+              <span class="m-hero-open">${isAr ? "فتح الكتاب" : "Open book"}</span>
+            </div>
+            <div class="m-hero-cover">${miniCover(isAr ? "al-ayyam" : "think-and-grow-rich", "width:100%; height:100%;")}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>${miniCover(isAr ? "al-ayyam" : "think-and-grow-rich", "width:100%; height:82px;")}</div>
+            <div>${miniCover(isAr ? "muqaddimah" : "manifest", "width:100%; height:82px;")}</div>
+          </div>
+        `);
+      }
+
+      /* Screen 5: Ask Your Library */
+      function mockupAskLibrary() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-5-ask-library", "ask", `
+          <div>
+            <div class="m-h1">${isAr ? "اسأل مكتبتك" : "Ask your library"}</div>
+            <div class="m-sub">${isAr ? "الخلاصة منفصلة عن النصوص الحرفية." : "Synthesis stays separate from quotes."}</div>
+          </div>
+          <div class="m-pill-row">
+            <span class="m-pill dark">${isAr ? "كل الكتب" : "All books"}</span>
+            <span class="m-pill">${isAr ? "الأيام" : "Think & Grow Rich"}</span>
+          </div>
+          <div class="m-card-soft" style="padding:10px;">
+            <div style="font-size:10px; color:var(--ink);">${isAr ? "ماذا يقول طه حسين عن سياج القصب؟" : "What does Napoleon Hill say about desire?"}</div>
+          </div>
+          <div style="border-top:1px solid var(--hairline); padding-top:8px;">
+            <div class="m-micro">${isAr ? "خلاصة المكتبة · تفسير ذكي" : "LIBRARY SYNTHESIS · AI"}</div>
+            <div style="font-size:10px; line-height:1.5; color:var(--ink);">
+              ${isAr ? "وُجدت مطابقة مباشرة في «الأيام» عند الصفحة ٢٨ حول حدود عالم الصبي." : "Found 1 matching passage in Think and Grow Rich, p. 37 framing desire as the starting point."}
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--hairline); padding-top:8px;">
+            <div class="m-micro">${isAr ? "المقتطفات الحرفية" : "VERBATIM QUOTES"}</div>
+            <div class="m-card-soft" style="padding:10px;">
+              <div class="serif" style="font-size:11px; line-height:1.45;">
+                ${isAr ? "[١] «وكان سياج القصب حداً لعالمه الضيق المألوف...»" : "[1] The starting point of all achievement is desire. Keep this constantly in mind."}
+              </div>
+              <div class="mono" style="font-size:8px; color:var(--ink-muted); margin-top:4px;">${isAr ? "الأيام · ص ٢٨" : "Think and Grow Rich · p. 37"}</div>
+            </div>
+          </div>
+        `);
+      }
+
+      /* Screen 6: Distraction-Free Focus Timer */
+      function mockupFocusTimer() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-6-focus-timer", "home", `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="width:26px; height:26px; border-radius:999px; background:var(--surface); display:inline-flex; align-items:center; justify-content:center; font-size:11px;">←</span>
+            <span class="m-micro" style="margin:0;">${isAr ? "جلسة القراءة" : "READING FOCUS"}</span>
+            <span style="width:26px;"></span>
+          </div>
+          <div style="background:var(--surface); border-radius:10px; padding:6px 12px; font-size:10.5px; font-weight:700; text-align:center;">
+            ${isAr ? "مقدمة ابن خلدون" : "Think and Grow Rich"}
+          </div>
+          <div style="display:flex; justify-content:center; margin:8px 0;">
+            <div style="width:146px; height:146px; border-radius:999px; border:1.5px solid var(--hairline-strong); box-shadow:0 0 0 6px var(--bg), 0 0 0 7.5px var(--ink); display:flex; align-items:center; justify-content:center;">
+              <span class="mono" style="font-size:34px; font-weight:500; letter-spacing:-0.03em;" dir="ltr">${isAr ? "٢٤:١٨" : "24:18"}</span>
+            </div>
+          </div>
+          <div class="m-card-soft" style="padding:10px; text-align:center; display:flex; flex-direction:column; gap:7px;">
+            <div class="m-micro" style="margin:0;">${isAr ? "تحديد المدة" : "SET DURATION"}</div>
+            <div style="display:flex; justify-content:center; align-items:center; gap:5px;" dir="ltr">
+              <span style="background:var(--bg); border:1px solid var(--hairline-strong); border-radius:8px; padding:4px 8px; font-size:10px; font-weight:700;" class="mono">25 <span style="color:var(--ink-muted); font-weight:500;">m</span></span>
+              <span>:</span>
+              <span style="background:var(--bg); border:1px solid var(--hairline-strong); border-radius:8px; padding:4px 8px; font-size:10px; font-weight:700;" class="mono">00 <span style="color:var(--ink-muted); font-weight:500;">s</span></span>
+              <span class="m-pill dark" style="padding:4px 10px;">${isAr ? "تعيين" : "Set"}</span>
+            </div>
+            <div style="display:flex; justify-content:center; gap:4px;">
+              <span class="m-pill outline" style="padding:3px 7px; font-size:8.5px;">15m</span>
+              <span class="m-pill outline" style="padding:3px 7px; font-size:8.5px;">25m</span>
+              <span class="m-pill outline" style="padding:3px 7px; font-size:8.5px;">45m</span>
+              <span class="m-pill outline" style="padding:3px 7px; font-size:8.5px;">60m</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px; margin-top:auto;">
+            <span class="m-pill dark" style="padding:9px;">${isAr ? "إيقاف مؤقت" : "Pause"}</span>
+            <span class="m-pill outline" style="padding:9px;">${isAr ? "تسجيل الجلسة" : "Log session"}</span>
+          </div>
+        `, { hideNav: true });
+      }
+
+      /* Screen 7: Insights & Reflections */
+      function mockupInsights() {
+        const isAr = lang === "ar";
+        const bars = [
+          { lbl: isAr ? "يول" : "Jul", h: 18 },
+          { lbl: isAr ? "أغس" : "Aug", h: 32 },
+          { lbl: isAr ? "سبت" : "Sep", h: 24 },
+          { lbl: isAr ? "أكت" : "Oct", h: 52 },
+          { lbl: isAr ? "نوف" : "Nov", h: 44 },
+          { lbl: isAr ? "ديس" : "Dec", h: 86, active: true }
+        ];
+        return phoneFrame("feature-7-insights", "insights", `
+          <div class="m-h1">${isAr ? "تأملات القراءة" : "Reading reflections"}</div>
+          <div class="m-pill-row">
+            <span class="m-pill">${isAr ? "أسبوع" : "Week"}</span>
+            <span class="m-pill dark">${isAr ? "شهر" : "Month"}</span>
+            <span class="m-pill">${isAr ? "الكل" : "All time"}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); padding:10px 0; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline);">
+            <div><div class="mono" style="font-size:16px; font-weight:700;">${isAr ? "٨٥" : "85"}</div><div style="font-size:8px; color:var(--ink-muted);">${isAr ? "دقائق التركيز" : "Focus min"}</div></div>
+            <div><div class="mono" style="font-size:16px; font-weight:700;">${isAr ? "٦" : "6"}</div><div style="font-size:8px; color:var(--ink-muted);">${isAr ? "المقتطفات" : "Passages"}</div></div>
+            <div><div class="mono" style="font-size:16px; font-weight:700;">${isAr ? "٢" : "2"}</div><div style="font-size:8px; color:var(--ink-muted);">${isAr ? "الكتب" : "Books"}</div></div>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "النشاط الشهري" : "MONTHLY ACTIVITY"}</div>
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; height:84px; gap:8px; padding-top:8px; border-bottom:1px solid var(--hairline);">
+              ${bars.map((b) => `
+                <div style="flex:1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px;">
+                  <span style="width:16px; height:${b.h}%; border-radius:4px 4px 1px 1px; background:${b.active ? "var(--ink)" : "var(--hairline-strong)"};"></span>
+                  <span style="font-size:8px; color:${b.active ? "var(--ink)" : "var(--ink-muted)"}; font-weight:${b.active ? "700" : "500"}; padding-bottom:4px;">${b.lbl}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "أهم المصادر" : "TOP SOURCES"}</div>
+            <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--hairline);">
+              ${miniCover(isAr ? "al-ayyam" : "think-and-grow-rich", "width:24px; height:36px;")}
+              <div style="flex:1; min-width:0;"><div style="font-size:10px; font-weight:700;">${isAr ? "الأيام" : "Think and Grow Rich"}</div><div style="font-size:8px; color:var(--ink-muted);">${isAr ? "طه حسين" : "Napoleon Hill"}</div></div>
+              <div class="mono" style="font-size:9px; font-weight:700;">${isAr ? "٥ محفوظ" : "5 kept"}</div>
+            </div>
+          </div>
+        `);
+      }
+
+      /* Screen 8: Spaced-Repetition Reminders */
+      function mockupReminders() {
+        const isAr = lang === "ar";
+        return phoneFrame("feature-8-reminders", "reminders", `
+          <div class="m-top" style="align-items:center;">
+            <div class="m-h1">${isAr ? "التذكيرات" : "Reminders"}</div>
+            <span class="m-pill dark" style="padding:5px 9px; font-size:8.5px;">${isAr ? "ضبط تذكير" : "Set a reminder"}</span>
+          </div>
+          <div>
+            <div class="m-micro">${isAr ? "مراجعات مستحقة" : "DUE RETURNS"}</div>
+            <div class="m-card-soft" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="m-micro" style="margin:0;">${isAr ? "اليوم · كل ٣ أيام · ٢٠:٠٠" : "TODAY · EVERY 3 DAYS · 20:00"}</div>
+              <div class="serif" style="font-size:11.5px; line-height:1.48;">
+                ${isAr ? "«الإنسان مدني بالطبع، لا بد له من الاجتماع الذي هو المدنية.»" : "The starting point of all achievement is desire. Keep this constantly in mind."}
+              </div>
+              <div class="mono" style="font-size:8.5px; color:var(--ink-muted);">${isAr ? "مقدمة ابن خلدون · ص ٤٢" : "Think and Grow Rich · p. 37"}</div>
+              <div style="display:flex; gap:5px;">
+                <span class="m-pill dark" style="padding:4px 9px; font-size:8.5px;">${isAr ? "تمت المراجعة" : "Revisited"}</span>
+                <span class="m-pill outline" style="padding:4px 9px; font-size:8.5px;">${isAr ? "إيقاف مؤقت" : "Pause"}</span>
+              </div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--hairline); padding-top:8px;">
+            <div class="m-micro">${isAr ? "مراجعات قادمة" : "UPCOMING"}</div>
+            <div class="m-card-soft" style="padding:10px; opacity:0.85;">
+              <div class="m-micro" style="margin-bottom:3px;">${isAr ? "٢٩ ديسمبر · أسبوعياً · روجعت ٢×" : "DEC 29 · WEEKLY · 2× REVISITED"}</div>
+              <div class="serif" style="font-size:10.5px;">${isAr ? "«التاريخ في ظاهره لا يزيد على أخبار...»" : "Temporary defeat is not permanent failure..."}</div>
+            </div>
+          </div>
+        `);
+      }
+
+      /* Screen 9: Native Arabic RTL Showcase (Always authentic Arabic RTL) */
+      function mockupArabicRTL() {
+        return phoneFrame("feature-9-arabic-rtl", "home", `
+          <div class="m-top">
+            <div>
+              ${brandLockup(22, "ar")}
+              <div class="m-sub">الثلاثاء، ٢٢ ديسمبر</div>
+            </div>
+            <span class="m-avatar">س أ</span>
+          </div>
+          <div>
+            <div class="m-micro">جلسة القراءة</div>
+            <div class="m-card-outline" style="display:flex; align-items:center; gap:9px;">
+              <span style="width:26px; height:26px; border-radius:999px; background:var(--surface); display:inline-flex; align-items:center; justify-content:center;">${MINI_ICONS.timer}</span>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:11px; font-weight:700;">تركيز</div>
+                <div style="font-size:9px; color:var(--ink-muted);">الأيام · طه حسين</div>
+              </div>
+              <span style="font-size:12.5px; font-weight:700;" dir="ltr">٢٥:٠٠</span>
+            </div>
+          </div>
+          <div>
+            <div class="m-micro">فكرة مثبّتة</div>
+            <div class="m-card-soft" style="padding:13px; display:flex; flex-direction:column; gap:10px;">
+              <div class="serif" style="font-size:13.5px; line-height:1.65;">
+                «التاريخ في ظاهره لا يزيد على أخبار، وفي باطنه <mark class="hl">نظر وتحقيق</mark>.»
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${miniCover("muqaddimah", "width:22px; height:33px;")}
+                <div>
+                  <div style="font-size:9.5px; font-weight:700;">مقدمة ابن خلدون</div>
+                  <div style="font-size:8px; color:var(--ink-muted);">ص ٦٨ · الباب الأول</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            ${miniCover("al-ayyam", "width:100%; height:92px;")}
+            ${miniCover("muqaddimah", "width:100%; height:92px;")}
+          </div>
+        `, { forceRtl: true });
+      }
+
+      /* ======================================================================
+         5. RENDER FEATURE ROW HELPER
+         ====================================================================== */
+      function renderFeatureRow({ id, layout, tinted, num, title, desc, points, mockupHtml, extraHtml = "" }) {
+        return `
+          <section class="feature-section ${tinted ? "band-tinted" : ""}" ${id ? `id="${id}"` : ""}>
+            <div class="container">
+              <div class="feature-row ${layout} reveal">
+                <div class="feature-copy">
+                  <span class="feature-num">${num}</span>
+                  <h2 class="feature-title">${title}</h2>
+                  <p class="feature-desc">${desc}</p>
+                  <ul class="feature-points">
+                    ${points.map((pt) => `<li><span class="point-dot" aria-hidden="true"></span><span>${pt}</span></li>`).join("")}
+                  </ul>
+                  ${extraHtml}
+                </div>
+                <div class="feature-media">${mockupHtml}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      /* ======================================================================
+         6. ACCESSIBLE DOWNLOAD / INSTALL MODAL
+         ====================================================================== */
+      function renderDownloadModal() {
+        const panel = document.getElementById("dlModalPanel");
+        const steps = installPlatform === "ios" ? t("iosSteps") : t("androidSteps");
+
+        panel.innerHTML = `
+          <div class="modal-head">
+            <div>
+              <h2 id="dlModalTitle" style="margin:0; font-size:22px; font-weight:800; letter-spacing:-0.02em;">${t("modalTitle")}</h2>
+              <p style="margin:6px 0 0; font-size:13.5px; color:var(--ink-muted); line-height:1.5;">${t("modalSub")}</p>
+            </div>
+            <button type="button" class="modal-close" id="btnCloseModal" aria-label="${t("closeAria")}">${MINI_ICONS.close}</button>
+          </div>
+
+          <div class="install-tabs" role="tablist">
+            <button type="button" class="install-tab ${installPlatform === "ios" ? "active" : ""}" id="tabIos" role="tab" aria-selected="${installPlatform === "ios"}">${t("tabIos")}</button>
+            <button type="button" class="install-tab ${installPlatform === "android" ? "active" : ""}" id="tabAndroid" role="tab" aria-selected="${installPlatform === "android"}">${t("tabAndroid")}</button>
+          </div>
+
+          <ol class="install-steps">
+            ${steps.map((s, idx) => `<li><span class="step-badge">${idx + 1}</span><span>${s}</span></li>`).join("")}
+          </ol>
+
+          <hr class="modal-divider" />
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label for="waitlistEmail" style="font-size:12.5px; font-weight:700; color:var(--ink);">${t("waitlistLabel")}</label>
+            <form class="waitlist-form" id="waitlistForm" novalidate>
+              <input type="email" id="waitlistEmail" class="waitlist-input" placeholder="${t("waitlistPlaceholder")}" dir="ltr" />
+              <button type="submit" class="btn btn-dark btn-sm">${t("waitlistBtn")}</button>
+            </form>
+            <div class="waitlist-msg" id="waitlistMsg" role="status" aria-live="polite"></div>
+          </div>
+
+          <hr class="modal-divider" />
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span style="font-size:12.5px; color:var(--ink-muted);">${t("fallbackLabel")}</span>
+            <a href="https://folioreadingcompanion.netlify.app" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width:100%;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>${t("fallbackBtn")}</span>
+            </a>
+          </div>
+        `;
+
+        document.getElementById("btnCloseModal").addEventListener("click", closeDownloadModal);
+        document.getElementById("tabIos").addEventListener("click", () => { installPlatform = "ios"; renderDownloadModal(); });
+        document.getElementById("tabAndroid").addEventListener("click", () => { installPlatform = "android"; renderDownloadModal(); });
+
+        document.getElementById("waitlistForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("waitlistEmail");
+          const msg = document.getElementById("waitlistMsg");
+          const val = (inp.value || "").trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+            msg.style.color = "var(--danger)";
+            msg.textContent = t("waitlistErr");
+            return;
+          }
+          msg.style.color = "var(--ink)";
+          msg.textContent = t("waitlistOk");
+          inp.value = "";
+        });
+      }
+
+      function openDownloadModal() {
+        lastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        renderDownloadModal();
+        const modal = document.getElementById("downloadModal");
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => {
+          const closeBtn = document.getElementById("btnCloseModal");
+          if (closeBtn) closeBtn.focus();
+        }, 30);
+      }
+
+      function closeDownloadModal() {
+        const modal = document.getElementById("downloadModal");
+        if (!modal.classList.contains("open")) return;
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+        if (lastTrigger && document.body.contains(lastTrigger)) {
+          try { lastTrigger.focus(); } catch (e) {}
+        }
+        lastTrigger = null;
+      }
+
+      document.getElementById("downloadModal").addEventListener("click", (e) => {
+        if (e.target.id === "downloadModal") closeDownloadModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDownloadModal();
+      });
+
+      /* ======================================================================
+         7. MASTER LANDING PAGE RENDER & SCROLL OBSERVER
+         ====================================================================== */
+      const ARABIC_CLASSICS = ["الأيام", "مقدمة ابن خلدون", "كليلة ودمنة", "البيان والتبيين", "طوق الحمامة", "العبرات", "ثلاثية غرناطة", "رجال في الشمس"];
+
+      function renderPage() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = t("docTitle");
+
+        const app = document.getElementById("app");
+        app.innerHTML = `
+          <!-- 1. STICKY MINIMAL HEADER -->
+          <header class="site-header">
+            <div class="container header-inner">
+              <a href="#top" class="brand-link" aria-label="${t("brand")}">${brandLockup(28)}</a>
+              <nav class="header-nav" aria-label="Main navigation">
+                <a href="#features" class="nav-link">${t("navFeatures")}</a>
+                <a href="#arabic-rtl" class="nav-link">${t("navArabic")}</a>
+                <a href="#privacy" class="nav-link">${t("navPrivacy")}</a>
+              </nav>
+              <div class="header-actions">
+                <div class="lang-pill" role="group" aria-label="Language switcher">
+                  <button type="button" class="lang-opt ${lang === "en" ? "active" : ""}" data-set-lang="en">EN</button>
+                  <button type="button" class="lang-opt ${lang === "ar" ? "active" : ""}" data-set-lang="ar">العربية</button>
+                </div>
+                <button type="button" class="btn btn-dark btn-sm btn-header-cta" data-open-download>${t("ctaDownload")}</button>
+              </div>
+            </div>
+          </header>
+
+          <!-- 2. HERO SECTION -->
+          <main id="top">
+            <section class="hero">
+              <div class="container hero-grid">
+                <div class="hero-copy">
+                  <span class="hero-eyebrow">${t("heroEyebrow")}</span>
+                  <h1 class="hero-title">${t("heroTitle")}</h1>
+                  <p class="hero-sub">${t("heroSub")}</p>
+                  <div class="hero-ctas">
+                    <button type="button" class="btn btn-dark btn-lg" data-open-download>${t("ctaDownload")}</button>
+                    <a href="#features" class="btn btn-soft btn-lg">${t("ctaExplore")}</a>
+                  </div>
+                  <div class="hero-meta-note">
+                    <span>${t("heroMeta1")}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${t("heroMeta2")}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${t("heroMeta3")}</span>
+                  </div>
+                </div>
+                <div class="hero-visual">
+                  ${mockupHeroHome()}
+                </div>
+              </div>
+            </section>
+
+            <!-- 3–11. ALTERNATING FEATURE WALKTHROUGHS -->
+            ${renderFeatureRow({
+              id: "features",
+              layout: "media-first",
+              tinted: true,
+              num: t("r1Num"),
+              title: t("r1Title"),
+              desc: t("r1Desc"),
+              points: t("r1Points"),
+              mockupHtml: mockupPinnedThought()
+            })}
+
+            ${renderFeatureRow({
+              layout: "text-first",
+              tinted: false,
+              num: t("r2Num"),
+              title: t("r2Title"),
+              desc: t("r2Desc"),
+              points: t("r2Points"),
+              mockupHtml: mockupCaptureOCR()
+            })}
+
+            ${renderFeatureRow({
+              layout: "media-first",
+              tinted: true,
+              num: t("r3Num"),
+              title: t("r3Title"),
+              desc: t("r3Desc"),
+              points: t("r3Points"),
+              mockupHtml: mockupProvenance()
+            })}
+
+            ${renderFeatureRow({
+              layout: "text-first",
+              tinted: false,
+              num: t("r4Num"),
+              title: t("r4Title"),
+              desc: t("r4Desc"),
+              points: t("r4Points"),
+              mockupHtml: mockupLibrarySplit()
+            })}
+
+            ${renderFeatureRow({
+              layout: "media-first",
+              tinted: true,
+              num: t("r5Num"),
+              title: t("r5Title"),
+              desc: t("r5Desc"),
+              points: t("r5Points"),
+              mockupHtml: mockupAskLibrary()
+            })}
+
+            ${renderFeatureRow({
+              layout: "text-first",
+              tinted: false,
+              num: t("r6Num"),
+              title: t("r6Title"),
+              desc: t("r6Desc"),
+              points: t("r6Points"),
+              mockupHtml: mockupFocusTimer()
+            })}
+
+            ${renderFeatureRow({
+              layout: "media-first",
+              tinted: true,
+              num: t("r7Num"),
+              title: t("r7Title"),
+              desc: t("r7Desc"),
+              points: t("r7Points"),
+              mockupHtml: mockupInsights()
+            })}
+
+            ${renderFeatureRow({
+              layout: "text-first",
+              tinted: false,
+              num: t("r8Num"),
+              title: t("r8Title"),
+              desc: t("r8Desc"),
+              points: t("r8Points"),
+              mockupHtml: mockupReminders()
+            })}
+
+            ${renderFeatureRow({
+              id: "arabic-rtl",
+              layout: "media-first",
+              tinted: true,
+              num: t("r9Num"),
+              title: t("r9Title"),
+              desc: t("r9Desc"),
+              points: t("r9Points"),
+              mockupHtml: mockupArabicRTL(),
+              extraHtml: `
+                <div class="arabic-classics-chips" dir="rtl" aria-label="Curated Arabic classics">
+                  ${ARABIC_CLASSICS.map((c) => `<span class="classic-chip">${c}</span>`).join("")}
+                </div>
+              `
+            })}
+
+            <!-- 12. PRIVACY & LOCAL-FIRST PROMISE STRIP -->
+            <section class="privacy-section" id="privacy">
+              <div class="container reveal">
+                <div class="privacy-header">
+                  <span class="micro" style="margin-bottom:10px;">${t("privacyEyebrow")}</span>
+                  <h2 class="feature-title">${t("privacyTitle")}</h2>
+                </div>
+                <div class="privacy-grid">
+                  <div class="privacy-col">
+                    <h3>${t("p1Title")}</h3>
+                    <p>${t("p1Desc")}</p>
+                  </div>
+                  <div class="privacy-col">
+                    <h3>${t("p2Title")}</h3>
+                    <p>${t("p2Desc")}</p>
+                  </div>
+                  <div class="privacy-col">
+                    <h3>${t("p3Title")}</h3>
+                    <p>${t("p3Desc")}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 13. FINAL DOWNLOAD CTA BAND -->
+            <section class="closing-band">
+              <div class="container closing-inner reveal">
+                <svg style="height:34px; width:auto; color:var(--ink);" viewBox="5 10 90 84" aria-hidden="true">${FOLIO_MARK_PATHS}</svg>
+                <h2 class="closing-title">${t("closingTitle")}</h2>
+                <p class="closing-sub">${t("closingSub")}</p>
+                <button type="button" class="btn btn-dark btn-lg" data-open-download style="margin-top:6px;">${t("ctaDownload")}</button>
+              </div>
+            </section>
+          </main>
+
+          <!-- CLEAN FOOTER -->
+          <footer class="site-footer">
+            <div class="container footer-inner">
+              <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <a href="#top" class="brand-link" aria-label="${t("brand")}">${brandLockup(22)}</a>
+                <span style="font-size:13px; color:var(--ink-subtle);">${t("footerCopyright")}</span>
+              </div>
+              <div class="footer-links">
+                <a href="#features">${t("navFeatures")}</a>
+                <a href="#arabic-rtl">${t("navArabic")}</a>
+                <a href="#privacy">${t("navPrivacy")}</a>
+                <div class="lang-pill" role="group" aria-label="Footer language switcher">
+                  <button type="button" class="lang-opt ${lang === "en" ? "active" : ""}" data-set-lang="en">EN</button>
+                  <button type="button" class="lang-opt ${lang === "ar" ? "active" : ""}" data-set-lang="ar">العربية</button>
+                </div>
+              </div>
+            </div>
+          </footer>
+        `;
+
+        // Wire language switchers
+        app.querySelectorAll("[data-set-lang]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = btn.dataset.setLang;
+            if (next !== lang) {
+              lang = next;
+              renderPage();
+              if (document.getElementById("downloadModal").classList.contains("open")) {
+                renderDownloadModal();
+              }
+            }
+          });
+        });
+
+        // Wire Download / Install modal triggers
+        app.querySelectorAll("[data-open-download]").forEach((btn) => {
+          btn.addEventListener("click", openDownloadModal);
+        });
+
+        // Scroll-reveal observer (prefers-reduced-motion compliant)
+        const reveals = app.querySelectorAll(".reveal");
+        if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          reveals.forEach((el) => io.observe(el));
+        } else {
+          reveals.forEach((el) => el.classList.add("visible"));
+        }
+      }
+
+      renderPage();
+    })();
+  </script>
+</body>
+</html>
